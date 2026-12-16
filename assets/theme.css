@@ -166,10 +166,13 @@ html, body {
     display: none !important;
 }
 .header_logo, .header-logo {
+  content: url("toole39com.png?v=2");
     display: block !important;
+    width: 315px !important;
+    max-width: calc(100vw - 30px) !important;
+    height: 42px !important;
     max-height: 42px !important;
-    width: auto !important;
-    object-fit: contain !important;
+    object-fit: cover !important;
 }
 #main-menu, .mobile-sidebar, .mfp-hide {
     display: none !important;

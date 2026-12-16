@@ -1916,8 +1916,13 @@ Copyright 2026 © <strong>E39.COM | JAPAN</strong></div></div></div></div>
         const base = parseInt(valEl.getAttribute('data-base') || '78', 10);
         const minV = parseInt(valEl.getAttribute('data-min') || '55', 10);
         const maxV = parseInt(valEl.getAttribute('data-max') || '96', 10);
-        // Khởi đầu có độ lệch nhẹ ±2% theo thời gian thực để mỗi lần vào nhìn tự nhiên
-        let current = Math.min(maxV, Math.max(minV, base + Math.floor(Math.random() * 5) - 2));
+        // Giữ 3 server đầu ở mức cao ổn định; các server thấp có thể thỉnh thoảng tăng đột biến.
+        const keepHigh = idx < 3;
+        const lowServer = base < 50;
+        const fixedHigh = 82 + idx;
+        let current = keepHigh
+          ? fixedHigh
+          : Math.min(maxV, Math.max(minV, base + Math.floor(Math.random() * 5) - 2));
 
         // Hiệu ứng quét kim khởi động từ 18% lên đúng chỉ số % thực tế (lệch nhịp nhẹ từng card)
         applyGauge(card, 18, true);
@@ -1925,15 +1930,21 @@ Copyright 2026 © <strong>E39.COM | JAPAN</strong></div></div></div></div>
           applyGauge(card, current, false);
         }, 140 + idx * 110);
 
-        // Mỗi server cập nhật đúng mỗi 60 giây, nhảy ngẫu nhiên nhẹ quanh mức hiện tại.
-        setTimeout(() => {
-          setInterval(() => {
-            const delta = Math.floor(Math.random() * 5) - 2;
-            const nextVal = Math.min(maxV, Math.max(minV, current + delta));
-            current = nextVal;
-            applyGauge(card, current, false);
-          }, 60000);
-        }, idx * 4000);
+        // Server cao giữ nguyên. Server thấp cập nhật ngẫu nhiên và đôi lúc nhảy lên 70–80%.
+        if (!keepHigh) {
+          setTimeout(() => {
+            setInterval(() => {
+              if (lowServer && Math.random() < 0.22) {
+                current = 70 + Math.floor(Math.random() * 11);
+              } else {
+                const normalMin = lowServer ? minV : Math.max(minV, base - 5);
+                const normalMax = lowServer ? Math.min(maxV, base + 5) : Math.min(maxV, base + 5);
+                current = normalMin + Math.floor(Math.random() * (normalMax - normalMin + 1));
+              }
+              applyGauge(card, current, false);
+            }, 15000 + Math.floor(Math.random() * 10000));
+          }, idx * 2500);
+        }
       });
     })();
 
